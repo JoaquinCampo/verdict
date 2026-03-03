@@ -1,0 +1,139 @@
+c queens_4.cnf — 4-Queens problem (SAT)
+c
+c Place 4 queens on a 4x4 chessboard so that no two queens
+c attack each other (no shared row, column, or diagonal).
+c
+c This problem has exactly 2 solutions:
+c   Solution 1: queens at (1,2), (2,4), (3,1), (4,3)
+c   Solution 2: queens at (1,3), (2,1), (3,4), (4,2)
+c
+c Variables:
+c   q_ij = "there is a queen at row i, column j"
+c   Variable number = (i-1)*4 + j
+c
+c   Row 1: q_11=1  q_12=2  q_13=3  q_14=4
+c   Row 2: q_21=5  q_22=6  q_23=7  q_24=8
+c   Row 3: q_31=9  q_32=10 q_33=11 q_34=12
+c   Row 4: q_41=13 q_42=14 q_43=15 q_44=16
+c
+c Constraints:
+c   (A) At least one queen per row (4 clauses)
+c   (B) At most one queen per row — for each pair in a row (4 * C(4,2) = 24 clauses)
+c   (C) At most one queen per column — for each pair in a column (4 * C(4,2) = 24 clauses)
+c   (D) At most one queen per diagonal (varies)
+c
+c Total: 16 variables, 80 clauses
+c
+p cnf 16 80
+c
+c (A) At least one queen per row
+c Row 1
+1 2 3 4 0
+c Row 2
+5 6 7 8 0
+c Row 3
+9 10 11 12 0
+c Row 4
+13 14 15 16 0
+c
+c (B) At most one queen per row (no two queens in same row)
+c Row 1
+-1 -2 0
+-1 -3 0
+-1 -4 0
+-2 -3 0
+-2 -4 0
+-3 -4 0
+c Row 2
+-5 -6 0
+-5 -7 0
+-5 -8 0
+-6 -7 0
+-6 -8 0
+-7 -8 0
+c Row 3
+-9 -10 0
+-9 -11 0
+-9 -12 0
+-10 -11 0
+-10 -12 0
+-11 -12 0
+c Row 4
+-13 -14 0
+-13 -15 0
+-13 -16 0
+-14 -15 0
+-14 -16 0
+-15 -16 0
+c
+c (C) At most one queen per column (no two queens in same column)
+c Column 1: vars 1, 5, 9, 13
+-1 -5 0
+-1 -9 0
+-1 -13 0
+-5 -9 0
+-5 -13 0
+-9 -13 0
+c Column 2: vars 2, 6, 10, 14
+-2 -6 0
+-2 -10 0
+-2 -14 0
+-6 -10 0
+-6 -14 0
+-10 -14 0
+c Column 3: vars 3, 7, 11, 15
+-3 -7 0
+-3 -11 0
+-3 -15 0
+-7 -11 0
+-7 -15 0
+-11 -15 0
+c Column 4: vars 4, 8, 12, 16
+-4 -8 0
+-4 -12 0
+-4 -16 0
+-8 -12 0
+-8 -16 0
+-12 -16 0
+c
+c (D) At most one queen per diagonal (top-left to bottom-right)
+c Diagonal (1,1)-(2,2)-(3,3)-(4,4): vars 1, 6, 11, 16
+-1 -6 0
+-1 -11 0
+-1 -16 0
+-6 -11 0
+-6 -16 0
+-11 -16 0
+c Diagonal (1,2)-(2,3)-(3,4): vars 2, 7, 12
+-2 -7 0
+-2 -12 0
+-7 -12 0
+c Diagonal (1,3)-(2,4): vars 3, 8
+-3 -8 0
+c Diagonal (2,1)-(3,2)-(4,3): vars 5, 10, 15
+-5 -10 0
+-5 -15 0
+-10 -15 0
+c Diagonal (3,1)-(4,2): vars 9, 14
+-9 -14 0
+c
+c (E) At most one queen per anti-diagonal (top-right to bottom-left)
+c Anti-diagonal (1,4)-(2,3)-(3,2)-(4,1): vars 4, 7, 10, 13
+-4 -7 0
+-4 -10 0
+-4 -13 0
+-7 -10 0
+-7 -13 0
+-10 -13 0
+c Anti-diagonal (1,3)-(2,2)-(3,1): vars 3, 6, 9
+-3 -6 0
+-3 -9 0
+-6 -9 0
+c Anti-diagonal (1,2)-(2,1): vars 2, 5
+-2 -5 0
+c Anti-diagonal (2,4)-(3,3)-(4,2): vars 8, 11, 14
+-8 -11 0
+-8 -14 0
+-11 -14 0
+c Anti-diagonal (3,4)-(4,3): vars 12, 15
+-12 -15 0

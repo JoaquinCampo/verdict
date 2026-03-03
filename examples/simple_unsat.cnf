@@ -1,0 +1,18 @@
+c simple_unsat.cnf — A small unsatisfiable formula
+c
+c Variables: x1, x2
+c Formula:   (x1) ∧ (¬x1 ∨ x2) ∧ (¬x1 ∨ ¬x2)
+c
+c Why it's unsatisfiable:
+c   Clause 1 forces x1 = true.
+c   Given x1 = true, clause 2 becomes (x2), forcing x2 = true.
+c   Given x1 = true and x2 = true, clause 3 becomes (F ∨ F) = false.
+c   Contradiction — no satisfying assignment exists.
+c
+c This is a minimal unsatisfiable core: removing any single clause
+c makes the remaining formula satisfiable.
+c
+p cnf 2 3
+1 0
+-1 2 0
+-1 -2 0
