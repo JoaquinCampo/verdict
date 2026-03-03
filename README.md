@@ -126,6 +126,9 @@ src/
                 Watch lists are indexed by literal, so when a literal
                 becomes false, we find affected clauses in O(1).
 
+  solver.rs     The CDCL solver loop: propagation (BCP), conflict analysis
+                (1UIP), VSIDS branching, and restart scheduling.
+
   parser.rs     DIMACS CNF file parser.
 
   main.rs       Entry point: parse input, solve, print result.
