@@ -352,6 +352,7 @@ impl Solver {
         let mut trail_pos = self.trail.len() - 1;
 
         // Start resolution with the conflict clause.
+        // All literals in the conflict clause are false under the current assignment.
         let conflict_lits: Vec<Literal> =
             self.clause_db.clause(conflict).lits.clone();
         for &lit in &conflict_lits {
@@ -362,17 +363,20 @@ impl Solver {
                 if self.trail.level_of(var) == current_level {
                     counter += 1;
                 } else if self.trail.level_of(var) > 0 {
-                    // Literal from a lower level → goes into the learned clause.
-                    learned.push(!lit);
+                    // Literal from a lower level → include in learned clause.
+                    // The literal is false now and stays false after backtracking.
+                    learned.push(lit);
                 }
-                // Level 0 literals are always true, so we skip them.
+                // Level 0 literals are unconditionally forced, so skip them.
             }
         }
 
         // Resolve backwards through the trail until we reach the 1UIP.
         let asserting_lit = loop {
-            // Find the next literal on the trail that we've seen.
-            while !seen[self.trail.entry_at(trail_pos).literal.variable().index()] {
+            // Find the most recent seen literal on the trail.
+            while trail_pos > 0
+                && !seen[self.trail.entry_at(trail_pos).literal.variable().index()]
+            {
                 trail_pos -= 1;
             }
 
@@ -383,14 +387,19 @@ impl Solver {
 
             if counter == 0 {
                 // This is the 1UIP — the asserting literal.
+                // entry.literal is on the trail (true), so !entry.literal is
+                // false. After backtracking, it becomes undefined and gets
+                // propagated to true by the learned clause.
                 break !entry.literal;
             }
 
             // Resolve with this literal's reason clause.
+            // Skip the propagated literal at index 0 — it's the variable
+            // we're currently resolving away.
             if let Reason::Propagated(reason_clause) = entry.reason {
                 let reason_lits: Vec<Literal> =
                     self.clause_db.clause(reason_clause).lits.clone();
-                for &lit in &reason_lits {
+                for &lit in &reason_lits[1..] {
                     let v = lit.variable();
                     if !seen[v.index()] {
                         seen[v.index()] = true;
@@ -398,7 +407,7 @@ impl Solver {
                         if self.trail.level_of(v) == current_level {
                             counter += 1;
                         } else if self.trail.level_of(v) > 0 {
-                            learned.push(!lit);
+                            learned.push(lit);
                         }
                     }
                 }
